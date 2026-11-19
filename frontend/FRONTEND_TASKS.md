@@ -299,9 +299,17 @@ No route mounts them. `SideMenu` hardcodes `"Vignesh"` / `"@vignesh"`. Adopt or 
 Hardcoded "Vignesh", "140 Miles Traveled", "PARIS, FRANCE", "$864", and a `EuropeMap` for a
 **US-only** dataset. It is the post-login landing page.
 
-### F14 · Five dead nav links — `TODO`
+### F14 · Five dead nav links — `DONE`
 `HomeHeader`: Explore / Shared Trips / Stats. `SideMenu`: Help. Plus `/settings`. No 404 route,
 no error boundary.
+
+**Done 2026-11-18.** Decided: keep the links and land them on a shared "Coming soon" page rather
+than hide them. Covers the four header/avatar links (signed-in) and six `href="#"` links on the
+sign-in page (public). `SideMenu` was already deleted under F12. To ship one of these pages,
+replace its entry in `comingSoonApp` / `comingSoonPublic` in `routes/index.jsx`. Unknown addresses
+get a public 404; a crash anywhere lands on one error screen (details shown only in dev) instead
+of React Router's stack trace. All three share `molecules/MessageCard.jsx`. Checked in the
+browser: a coming-soon page, the 404, the signed-out redirect from `/explore`, and a forced crash.
 
 ### F15 · Hardcoded readiness — `DONE` · *closed by F2*
 `TripLobby.jsx:68` sets `readiness = 60` while the real counts sit unused two lines above.
@@ -352,6 +360,8 @@ and is now an initials badge.
 
 ## Changelog
 
+- **2026-11-18** — **F14 done.** Ten dead links now land on a "Coming soon" page; added a 404
+  route and a route-level error screen. Lint (no new warnings), build, and a browser check clean.
 - **2026-11-16** — **F18 done.** `alert()` in `NewTrip.jsx` replaced by a toast; inline CSS and
   the hotlinked avatar removed from `Auth.jsx`. Lint (no new warnings) and build clean.
 - **2026-11-14** — **F21 done: guest invites work again.** The Phase 0 merge made
