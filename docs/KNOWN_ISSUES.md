@@ -14,7 +14,7 @@ Offline budget-retry cases preserve this behaviour as the Phase 1 baseline.
 
 ## K-002 — Flight searches pass a city name as `arrival_id`
 
-**Fixed 2026-12-23, not yet confirmed against live SerpAPI.** `search_flights` now sends the codes of
+**Fixed 2026-12-23, confirmed with one live search.** `search_flights` now sends the codes of
 the destination's nearest airports from `destinations.json`, all in one search. The recorded eval
 fixtures still hold the old $300 estimates, so the offline baseline does not show the change.
 Still estimated: a member whose own airport serves the destination is charged a $300 flight.
@@ -66,7 +66,7 @@ of the same exercise is in [PRODUCT_FEEDBACK.md](PRODUCT_FEEDBACK.md).
 
 ## K-006 — Hotel search resolves an ambiguous city name to the wrong state
 
-**Fixed 2026-12-23, not yet confirmed against live SerpAPI.** The query names the state, and any hotel
+**Fixed 2026-12-23, confirmed with one live search.** The query names the state, and any hotel
 outside the destination's search radius (at least 30 km) is discarded. If none is left, the trip
 uses an estimated hotel at the destination. The recorded eval fixtures still hold the wrong hotels.
 
