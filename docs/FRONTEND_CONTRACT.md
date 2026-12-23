@@ -76,6 +76,8 @@ POST /trips/{id}/refine  →  GET /trips/{id}/refinements/{rid}/stream  (SSE)
 ```json
 { "trip_name": "Chicago Weekend", "invited_emails": ["guest@example.com"] }
 ```
+Each entry in `invited_emails` must be an email address; anything else answers `422` with a
+readable string `detail`. Blanks, repeats and the caller's own address are dropped.
 Do not send `created_by`; ownership always comes from the session. The returned `stream_url` is
 relative to the `/api` base.
 
