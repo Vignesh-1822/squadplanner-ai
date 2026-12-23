@@ -304,8 +304,8 @@ Hardcoded "Vignesh", "140 Miles Traveled", "PARIS, FRANCE", "$864", and a `Europ
 no error boundary.
 
 **Done 2026-11-18.** Decided: keep the links and land them on a shared "Coming soon" page rather
-than hide them. Covers the four header/avatar links (signed-in) and six `href="#"` links on the
-sign-in page (public). `SideMenu` was already deleted under F12. To ship one of these pages,
+than hide them. Covers the four header/avatar links (signed-in), six `href="#"` links on the
+sign-in page and three in the My Trips footer (public). `SideMenu` was already deleted under F12. To ship one of these pages,
 replace its entry in `comingSoonApp` / `comingSoonPublic` in `routes/index.jsx`. Unknown addresses
 get a public 404; a crash anywhere lands on one error screen (details shown only in dev) instead
 of React Router's stack trace. All three share `molecules/MessageCard.jsx`. Checked in the
@@ -360,7 +360,7 @@ and is now an initials badge.
 
 ## Changelog
 
-- **2026-11-18** — **F14 done.** Ten dead links now land on a "Coming soon" page; added a 404
+- **2026-11-18** — **F14 done.** Thirteen dead links now land on a "Coming soon" page; added a 404
   route and a route-level error screen. Lint (no new warnings), build, and a browser check clean.
 - **2026-11-16** — **F18 done.** `alert()` in `NewTrip.jsx` replaced by a toast; inline CSS and
   the hotlinked avatar removed from `Auth.jsx`. Lint (no new warnings) and build clean.

@@ -26,7 +26,7 @@ const comingSoonApp = [
   { path: "/stats",    title: "Stats" },
   { path: "/settings", title: "Settings" },
 ]
-// …and the sign-in page's links stay public, since a signed-out visitor is who clicks them.
+// …and the sign-in page's and footer's links stay public: signed-out visitors click them too.
 const comingSoonPublic = [
   { path: "/product",   title: "Product" },
   { path: "/community", title: "Community" },
@@ -34,6 +34,7 @@ const comingSoonPublic = [
   { path: "/privacy",   title: "Privacy Policy" },
   { path: "/terms",     title: "Terms of Service" },
   { path: "/status",    title: "System Status" },
+  { path: "/support",   title: "Support" },
 ]
 
 const router = createBrowserRouter([
