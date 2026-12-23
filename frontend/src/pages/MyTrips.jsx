@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plane, Umbrella, Ship, Calendar, CheckCircle2, Clock, Sparkles, Plus, Filter, Check, Trash2 } from "lucide-react"
 import { getTrips, deleteTrip } from "@/services/ApiList"
+import TripLoader from "@/molecules/TripLoader"
 import { isPlanning, isComplete } from "@/lib/tripStatus"
 import { useAuth } from "@/store/authStore"
 import { toast } from "sonner"
@@ -57,12 +58,10 @@ const MyTrips = () => {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-slate-500 font-medium">Loading your journeys...</div>
-      </div>
-    )
-  }  return (
+    return <TripLoader message="Loading your journeys..." />
+  }
+
+  return (
     <main className="flex-1 max-w-7xl mx-auto w-full px-8 py-10 flex flex-col min-h-0 overflow-hidden space-y-6">
       {/* Hero Section */}
       <section className="space-y-4 flex-shrink-0">

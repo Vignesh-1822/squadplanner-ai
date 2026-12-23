@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { Users, ArrowRight, LogIn, AlertTriangle, CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
+import TripLoader from "@/molecules/TripLoader"
 import { getTripByInvite, joinTrip } from "@/services/ApiList"
 import { useAuth } from "@/store/authStore"
 import { MEMBER_PENDING } from "@/lib/tripStatus"
@@ -49,11 +50,7 @@ const JoinTrip = () => {
   })
 
   if (isLoading || authLoading) {
-    return (
-      <Shell>
-        <p className="animate-pulse text-slate-500 font-medium">Looking up your invite...</p>
-      </Shell>
-    )
+    return <TripLoader message="Looking up your invite..." />
   }
 
   if (error || !trip) {

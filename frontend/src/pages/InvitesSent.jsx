@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { Clock, ShieldCheck, ArrowRight } from "lucide-react"
 import { getTripById } from "@/services/ApiList"
+import TripLoader from "@/molecules/TripLoader"
 
 const AVATAR_COLORS = [
   "bg-orange-500", "bg-pink-500", "bg-purple-600", "bg-teal-500",
@@ -52,11 +53,7 @@ const InvitesSent = () => {
   const timeLeft = useCountdown(trip?.expires_at)
 
   if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-slate-500 font-medium">Summoning the squad...</div>
-      </div>
-    )
+    return <TripLoader message="Summoning the squad..." />
   }
 
   if (!trip) {

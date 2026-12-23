@@ -4,6 +4,7 @@ import { AlertTriangle, RefreshCw } from "lucide-react"
 import HomeHeader from "@/organisms/HomeHeader"
 import TripHero from "@/organisms/TripHero"
 import TripTabs from "@/organisms/TripTabs"
+import TripLoader from "@/molecules/TripLoader"
 import { useTripResult } from "@/hooks"
 
 /**
@@ -38,11 +39,7 @@ const TripHubLayout = () => {
   )
 
   if (isLoading) {
-    return shell(
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-slate-500 font-medium">Loading your trip...</div>
-      </div>,
-    )
+    return shell(<TripLoader message="Loading your trip..." />)
   }
 
   // GET /result answers 409 until a trip finishes, so this is the ordinary "not ready" path

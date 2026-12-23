@@ -360,6 +360,9 @@ and is now an initials badge.
 
 ## Changelog
 
+- **2026-12-23** — **Travel-themed page loader.** `molecules/TripLoader.jsx` (a plane flying a route
+  to a map pin) replaces the pulsing text on every page-level loading state, and the blank screen
+  during the sign-in check. Honours reduced motion. Keyframes live in `tailwind.config.js`.
 - **2026-11-18** — **F14 done.** Thirteen dead links now land on a "Coming soon" page; added a 404
   route and a route-level error screen. Lint (no new warnings), build, and a browser check clean.
 - **2026-11-16** — **F18 done.** `alert()` in `NewTrip.jsx` replaced by a toast; inline CSS and

@@ -2,6 +2,7 @@ import { useParams, useNavigate, Navigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Users, Mail, Copy, PlusCircle, RefreshCw, CheckCircle2, X, Sparkles } from "lucide-react"
 import { getTripById, generateTrip, removeMember } from "@/services/ApiList"
+import TripLoader from "@/molecules/TripLoader"
 import { useAuth } from "@/store/authStore"
 import { isPlanning, isComplete, lobbyRefetchInterval, MEMBER_READY, MEMBER_JOINED } from "@/lib/tripStatus"
 import { toast } from "sonner"
@@ -51,11 +52,7 @@ const TripLobby = () => {
   }
 
   if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-slate-500 font-medium">Entering the lobby...</div>
-      </div>
-    )
+    return <TripLoader message="Entering the lobby..." />
   }
 
   if (!trip) {
