@@ -10,16 +10,13 @@ from the Mongo cache, so for a destination anyone has seen before this costs not
 """
 
 import functools
-import json
 import logging
-import pathlib
 from typing import Any
 
 from tools.destination_images import attach_images, resolve_destination_image
+from utils.destinations import destinations_by_id
 
 logger = logging.getLogger(__name__)
-
-DESTINATIONS_PATH = pathlib.Path(__file__).parent.parent / "data" / "destinations.json"
 
 # Dataset fields the detail panel reads that older shortlists never stored.
 _DATASET_FIELDS = ("best_for", "vibe_tags", "notes", "type", "cost_level")
@@ -29,17 +26,7 @@ _DATASET_FIELDS = ("best_for", "vibe_tags", "notes", "type", "cost_level")
 def _destinations_by_name() -> dict[str, dict]:
     """Name -> dataset row. A completed trip stores only the destination's *name*, so this is
     the only way back to its id, and therefore to its photo."""
-    return {str(d.get("name", "")).lower(): d for d in _destinations_by_id().values()}
-
-
-@functools.lru_cache(maxsize=1)
-def _destinations_by_id() -> dict[str, dict]:
-    try:
-        raw = json.loads(DESTINATIONS_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Could not load destinations dataset: %s", exc)
-        return {}
-    return {str(d.get("id", "")): d for d in raw}
+    return {str(d.get("name", "")).lower(): d for d in destinations_by_id().values()}
 
 
 async def enrich_candidates(candidates: list[dict]) -> list[dict]:
@@ -47,7 +34,7 @@ async def enrich_candidates(candidates: list[dict]) -> list[dict]:
     if not candidates:
         return candidates
 
-    dataset = _destinations_by_id()
+    dataset = destinations_by_id()
     for candidate in candidates:
         source = dataset.get(str(candidate.get("id", "")))
         if not source:

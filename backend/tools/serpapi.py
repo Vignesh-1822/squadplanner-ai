@@ -12,10 +12,14 @@ from config import settings
 from db.client import get_collection
 from evals.replay.tools import NO_REPLAY, ReplayRecordingError, record_tool, replay_tool
 from tools.google_places import find_place_by_text
+from utils.destinations import arrival_airports, distance_km, find_destination, has_coords
 
 logger = logging.getLogger(__name__)
 
 _CACHE_TTL_HOURS = 12
+
+# Small towns have a small search radius in the dataset, but their hotels are often one town over.
+_MIN_HOTEL_RADIUS_KM = 30.0
 
 
 class SerpAPILimitReached(Exception):
@@ -136,6 +140,33 @@ async def _recorded_estimated_hotel(
     return result
 
 
+def _arrival_codes(destination: str, coords: dict | None) -> list[str]:
+    """Airport codes for a destination. A caller may also pass a code directly."""
+    if len(destination) == 3 and destination.isalpha() and destination.isupper():
+        return [destination]
+    row = find_destination(destination, coords)
+    return arrival_airports(row) if row else []
+
+
+def _hotels_near(properties: list[dict], coords: dict | None, radius_km: float) -> list[dict]:
+    """Keep only hotels that are provably near the destination.
+
+    Naming the state in the query is not enough on its own: Google still widens a search that has
+    few results, and a hotel in the wrong place spoils every route in the trip.
+    """
+    if not has_coords(coords):
+        return properties
+    near = []
+    for prop in properties:
+        gps = prop.get("gps_coordinates") or {}
+        lat, lng = gps.get("latitude"), gps.get("longitude")
+        if lat is None or lng is None:
+            continue
+        if distance_km(coords["lat"], coords["lng"], lat, lng) <= radius_km:
+            near.append(prop)
+    return near
+
+
 def _price_from_rate(rate: dict | None, fallback: float = 9999.0) -> float:
     """Extract a numeric nightly price from SerpAPI's hotel rate object."""
     if not rate:
@@ -160,8 +191,13 @@ async def search_flights(
     depart_date: str,
     return_date: str,
     adults: int = 1,
+    coords: dict | None = None,
 ) -> FlightResult:
-    """Return the cheapest available flight; fall back to estimate on errors or quota."""
+    """Return the cheapest of Google's best flights; fall back to estimate on errors or quota.
+
+    ``coords`` tells apart destinations that share a name. It is left out of the replay request so
+    existing recordings still match.
+    """
     replay_request = {
         "origin": origin,
         "destination": destination,
@@ -172,18 +208,18 @@ async def search_flights(
     replayed = replay_tool("search_flights", replay_request)
     if replayed is not NO_REPLAY:
         return FlightResult(**replayed)
-    if (
-        (settings.evals_tool_mode == "record" or os.getenv("EVALS_TOOL_MODE") == "record")
-        and not (len(destination) == 3 and destination.isalpha() and destination.isupper())
-        and not destination.startswith(("/m", "/g"))
-    ):
-        # K-002 is deterministic: SerpAPI rejects city names before searching.
-        # Preserve the current production fallback without wasting paid quota.
+
+    arrivals = _arrival_codes(destination, coords)
+    if not arrivals or origin in arrivals:
+        # No airport to search for, or the member already lives by it. SerpAPI rejects both, so
+        # don't spend quota finding that out.
+        logger.warning("No flight search for %s→%s (airports: %s)", origin, destination, arrivals)
         return _recorded_estimated_flight(
             replay_request, origin, destination, depart_date, return_date
         )
+    arrival_id = ",".join(arrivals)
 
-    cache_key = f"flights:{origin}:{destination}:{depart_date}:{return_date}:{adults}"
+    cache_key = f"flights:v2:{origin}:{arrival_id}:{depart_date}:{return_date}:{adults}"
     collection = get_collection("api_cache")
 
     try:
@@ -219,7 +255,7 @@ async def search_flights(
                 params={
                     "engine": "google_flights",
                     "departure_id": origin,
-                    "arrival_id": destination,
+                    "arrival_id": arrival_id,
                     "outbound_date": depart_date,
                     "return_date": return_date,
                     "adults": adults,
@@ -232,25 +268,30 @@ async def search_flights(
             resp.raise_for_status()
             data = resp.json()
 
-        flights = data.get("best_flights") or data.get("other_flights") or []
+        flights = [
+            flight
+            for flight in (data.get("best_flights") or data.get("other_flights") or [])
+            if flight.get("price")
+        ]
         if not flights:
             return _recorded_estimated_flight(
                 replay_request, origin, destination, depart_date, return_date
             )
 
-        best = flights[0]
-        legs = best.get("flights", [{}])
-        first_leg = legs[0]
-        last_leg = legs[-1]
+        best = min(flights, key=lambda flight: float(flight["price"]))
+        first_leg = (best.get("flights") or [{}])[0]
 
         result = FlightResult(
             member_id="",
             origin=origin,
             destination=destination,
-            price_usd=float(best.get("price", 300.0)),
+            price_usd=float(best["price"]),
             airline=first_leg.get("airline", "Unknown"),
             depart_time=first_leg.get("departure_airport", {}).get("time", f"{depart_date}T08:00:00"),
-            return_time=last_leg.get("arrival_airport", {}).get("time", f"{return_date}T18:00:00"),
+            # Assumed. This response only holds the outbound legs; real return times need a second
+            # paid search per member. The outbound arrival must not stand in for it: the itinerary
+            # trims the last day by this value.
+            return_time=f"{return_date}T18:00:00",
             is_estimated=False,
         )
         record_tool("search_flights", replay_request, dict(result))
@@ -297,7 +338,11 @@ async def search_hotels(
     if replayed is not NO_REPLAY:
         return HotelResult(**replayed)
 
-    cache_key = f"hotels:{destination}:{check_in}:{check_out}:{int(budget_ceiling_usd)}"
+    row = find_destination(destination, coords)
+    place_name = f"{destination}, {row['state']}" if row else destination
+    radius_km = max(float((row or {}).get("search_radius_km") or 0), _MIN_HOTEL_RADIUS_KM)
+
+    cache_key = f"hotels:v2:{place_name}:{check_in}:{check_out}:{int(budget_ceiling_usd)}"
     collection = get_collection("api_cache")
 
     try:
@@ -336,7 +381,7 @@ async def search_hotels(
                 "https://serpapi.com/search",
                 params={
                     "engine": "google_hotels",
-                    "q": f"hotels in {destination}",
+                    "q": f"hotels in {place_name}",
                     "check_in_date": check_in,
                     "check_out_date": check_out,
                     "api_key": settings.serpapi_key,
@@ -348,9 +393,13 @@ async def search_hotels(
             resp.raise_for_status()
             data = resp.json()
 
-        properties = data.get("properties", [])
+        found = data.get("properties", [])
+        properties = _hotels_near(found, coords, radius_km)
         if not properties:
-            print("search_hotels falling back to estimated hotel: SerpAPI returned no properties.")
+            logger.warning(
+                "No hotel within %.0f km of %s (%d returned) — using an estimate",
+                radius_km, place_name, len(found),
+            )
             return await _recorded_estimated_hotel(replay_request, destination, coords)
 
         check_in_dt = datetime.strptime(check_in, "%Y-%m-%d")
@@ -380,7 +429,12 @@ async def search_hotels(
             rating=float(pick.get("overall_rating", 0.0)),
             is_estimated=False,
         )
+        # Google's own position for the hotel wins over a text search for its name, which can land
+        # on another branch of the same chain. Places still supplies the address and place id.
         result = await _enrich_hotel_with_place(result, destination, coords)
+        gps = pick.get("gps_coordinates") or {}
+        if gps.get("latitude") is not None and gps.get("longitude") is not None:
+            result["lat"], result["lng"] = float(gps["latitude"]), float(gps["longitude"])
         record_tool("search_hotels", replay_request, dict(result))
 
         try:
