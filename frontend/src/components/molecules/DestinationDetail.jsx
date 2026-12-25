@@ -39,7 +39,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
         onClick={(event) => event.stopPropagation()}
       >
         {destination.image_url && (
-          <div className="relative h-56 w-full overflow-hidden">
+          <div className="relative h-40 sm:h-56 w-full overflow-hidden">
             <img src={destination.image_url} alt={name} className="w-full h-full object-cover" />
             {/* Both Wikimedia (CC) and Unsplash require the source to be credited. */}
             {destination.image_credit && (
@@ -55,7 +55,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
           </div>
         )}
 
-        <div className="sticky top-0 bg-white/95 backdrop-blur-md px-8 pt-8 pb-5 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div className="sticky top-0 bg-white/95 backdrop-blur-md px-5 sm:px-8 pt-5 sm:pt-8 pb-5 border-b border-slate-100 flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="px-2.5 py-1 rounded-full bg-primary text-slate-900 text-[10px] font-black uppercase tracking-widest">
@@ -65,7 +65,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
                 {COST_COPY[costLevel] || costLevel}
               </span>
             </div>
-            <h2 className="text-3xl font-black text-slate-900 tracking-tight leading-none">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-none">
               {name}
               {state && <span className="text-slate-400">, {state}</span>}
             </h2>
@@ -79,7 +79,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
           </button>
         </div>
 
-        <div className="px-8 py-6 space-y-7">
+        <div className="px-5 sm:px-8 py-6 space-y-7">
           <section>
             <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-2">
               Why your squad
@@ -112,7 +112,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
               <div className="space-y-2.5">
                 {Object.entries(vibeTags).map(([key, value]) => (
                   <div key={key} className="flex items-center gap-3">
-                    <span className="w-40 shrink-0 text-xs font-bold text-slate-600">
+                    <span className="w-28 sm:w-40 shrink-0 text-xs font-bold text-slate-600">
                       {VIBE_LABELS[key] || key}
                     </span>
                     <div className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -156,7 +156,7 @@ const DestinationDetail = ({ destination, matchPercent, onSelect, onClose, disab
           )}
         </div>
 
-        <div className="sticky bottom-0 bg-white/95 backdrop-blur-md px-8 py-5 border-t border-slate-100">
+        <div className="sticky bottom-0 bg-white/95 backdrop-blur-md px-5 sm:px-8 py-4 sm:py-5 border-t border-slate-100">
           <button
             type="button"
             onClick={() => onSelect(destination)}

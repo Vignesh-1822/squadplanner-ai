@@ -28,7 +28,7 @@ const PlanningFeed = ({ furthest, percent }) => {
             return (
               <div
                 key={node}
-                className="flex items-center gap-4 p-4 rounded-2xl bg-primary/20 border border-primary/40 shrink-0 transition-all duration-500"
+                className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-primary/20 border border-primary/40 shrink-0 transition-all duration-500"
               >
                 <div className="size-5 border-2 border-slate-900 border-t-transparent rounded-full animate-spin shrink-0" />
                 <span className="text-slate-900 font-bold text-sm">{label}</span>
@@ -40,7 +40,7 @@ const PlanningFeed = ({ furthest, percent }) => {
             return (
               <div
                 key={node}
-                className="flex items-center gap-4 p-4 rounded-2xl bg-white/50 border border-white/70 shrink-0 transition-all duration-500"
+                className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl bg-white/50 border border-white/70 shrink-0 transition-all duration-500"
               >
                 <Check size={18} className="text-primary shrink-0" strokeWidth={3} />
                 <span className="text-slate-700 font-medium text-sm">{label}</span>
@@ -49,7 +49,7 @@ const PlanningFeed = ({ furthest, percent }) => {
           }
 
           return (
-            <div key={node} className="flex items-center gap-4 p-4 rounded-2xl opacity-40 shrink-0">
+            <div key={node} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl opacity-40 shrink-0">
               <Circle size={18} className="text-slate-400 shrink-0" />
               <span className="text-slate-600 font-medium text-sm">{label}</span>
             </div>

@@ -68,8 +68,8 @@ const Planning = () => {
 
   if (failure) {
     return (
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-12 text-center max-w-lg">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-6 sm:py-12">
+        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-6 sm:p-12 text-center max-w-lg">
           <div className="size-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-5">
             <AlertTriangle size={28} className="text-red-500" />
           </div>
@@ -90,13 +90,13 @@ const Planning = () => {
   if (completed) {
     const destination = completed.itinerary?.selected_destination
     return (
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-12 text-center max-w-2xl">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-6 sm:py-12">
+        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-6 sm:p-12 text-center max-w-2xl">
           <div className="size-16 rounded-full bg-primary flex items-center justify-center mx-auto mb-5 volt-glow">
             <Sparkles size={28} className="text-slate-900" />
           </div>
           <p className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 mb-3">Your trip is ready</p>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tight mb-5">{destination}</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-5">{destination}</h1>
           <p className="text-slate-600 font-medium leading-relaxed mb-7">{completed.trip_pitch}</p>
           <button
             type="button"
@@ -113,7 +113,7 @@ const Planning = () => {
   if (shortlist) {
     const percents = matchPercents(shortlist)
     return (
-      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10 lg:px-12">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-10 lg:px-12">
         <div className="mb-8">
           <p className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 mb-2">Your turn, Vibe Master</p>
           <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-2">Curated Destinations</h1>
@@ -149,8 +149,8 @@ const Planning = () => {
   }
 
   return (
-    <main className="flex-1 flex items-center justify-center px-6 py-12">
-      <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-10 md:p-12 w-full max-w-xl flex flex-col items-center gap-8">
+    <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-6 sm:py-12">
+      <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-6 sm:p-10 md:p-12 w-full max-w-xl flex flex-col items-center gap-8">
         <div className="flex flex-col items-center gap-4 text-center">
           <div className="size-16 rounded-full bg-primary flex items-center justify-center volt-glow">
             <Sparkles size={28} className="text-slate-900" />
