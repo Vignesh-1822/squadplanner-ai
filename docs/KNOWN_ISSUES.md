@@ -14,6 +14,11 @@ Offline budget-retry cases preserve this behaviour as the Phase 1 baseline.
 
 ## K-002 — Flight searches pass a city name as `arrival_id`
 
+**Fixed 2026-12-23, confirmed with one live search.** `search_flights` now sends the codes of
+the destination's nearest airports from `destinations.json`, all in one search. The recorded eval
+fixtures still hold the old $300 estimates, so the offline baseline does not show the change.
+Still estimated: a member whose own airport serves the destination is charged a $300 flight.
+
 `parallel_data_fetch` passes `selected_destination` (for example,
 `"New York City"`) into `search_flights`. SerpAPI's Google Flights engine
 requires an uppercase three-letter airport code or a Google location ID and
@@ -44,6 +49,9 @@ behaviour-changing and remains out of Phase 1.
 
 ## K-005 — Flight schema cannot support arrival-alignment scoring
 
+**Updated 2026-12-23.** `return_time` is no longer the outbound arrival. It is an assumed 18:00 on the
+return date, because real return legs need a second paid search per member. The rest stands.
+
 `FlightResult.depart_time` is the outbound departure from the member's origin,
 while `return_time` is populated from the final leg's arrival. The state does
 not retain destination arrival or return departure timestamps. The Phase 1
@@ -57,6 +65,10 @@ calibration handoff. Every automated scorer passed the data that contains them. 
 of the same exercise is in [PRODUCT_FEEDBACK.md](PRODUCT_FEEDBACK.md).
 
 ## K-006 — Hotel search resolves an ambiguous city name to the wrong state
+
+**Fixed 2026-12-23, confirmed with one live search.** The query names the state, and any hotel
+outside the destination's search radius (at least 30 km) is discarded. If none is left, the trip
+uses an estimated hotel at the destination. The recorded eval fixtures still hold the wrong hotels.
 
 `search_hotels` queries SerpAPI with `q = f"hotels in {destination}"` where `destination` is a bare
 city name. Google Hotels resolves "Surfside Beach" to the South Carolina town near Myrtle Beach

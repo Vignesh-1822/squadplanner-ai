@@ -105,6 +105,7 @@ async def parallel_data_fetch(state: TripState) -> dict:
             depart_date=state["start_date"],
             return_date=state["end_date"],
             adults=1,
+            coords=selected_coords,
         )
         for member in state["members"]
     ]
