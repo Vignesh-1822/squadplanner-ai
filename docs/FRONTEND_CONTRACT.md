@@ -163,6 +163,9 @@ The completed itinerary, server-side — so a page refresh or a new device still
   "preference_constraints": {}, "constraint_satisfaction": {},
   "decision_log": [], "refinement_history": [] }
 ```
+`itinerary.hotel.total_price_usd` covers every room for every night. `itinerary.hotel.rooms` is the
+room count (two people each); trips planned before 2026-12-24 don't have it. A route leg's `mode`
+is `WALK` or `DRIVE`.
 
 ### `GET /trips/{trip_id}/telemetry`
 Returns accumulated model usage and wall-clock measurements after generation:

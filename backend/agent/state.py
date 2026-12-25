@@ -43,9 +43,10 @@ class HotelResult(TypedDict):
     name: str
     address: str
     price_per_night_usd: float
-    total_price_usd: float
+    total_price_usd: float  # every room, every night
     rating: float
     is_estimated: bool
+    rooms: NotRequired[int]  # absent on trips planned before rooms were counted
     place_id: NotRequired[str]
     lat: NotRequired[float]
     lng: NotRequired[float]

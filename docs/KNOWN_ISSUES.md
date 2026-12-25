@@ -85,6 +85,14 @@ Consequences reach further than the hotel — see K-007.
 
 ## K-007 — The feasibility loop deletes activities and can never succeed
 
+**Fixed 2026-12-24, not yet confirmed on a live trip.** Two causes. Every leg was timed as a walk,
+so 46 of the 70 calibration days exceed 180 minutes even without their wrong-hotel legs; legs over
+1.5 km in a straight line are now driven. And the repair always removed the last activity; it now
+removes the stops that cost the most travel, only when that brings the day under the limit, and
+never a place the squad asked for. A day still over the limit is reported in
+`constraint_satisfaction.warnings`. The recorded eval fixtures hold walking routes only, so they
+need re-recording.
+
 `check_feasibility` routes to `apply_feasibility_swap` when any day exceeds 180 total travel
 minutes. That node's only remedy is to **delete an activity** from the most travel-heavy day, and
 the loop is bounded at two attempts before it gives up and ships.
@@ -101,6 +109,10 @@ of K-006 — a repair loop whose remedy does not address the failure it detects 
 report rather than silently degrade the plan.
 
 ## K-008 — Hotel cost is one room's price divided across the whole group
+
+**Fixed 2026-12-24.** Two people share a room: `rooms = ceil(members / 2)`, and `total_price_usd`
+covers every room and night. An estimated hotel, which used to total $0, is priced the same way, and
+the "(over budget)" check compares the full stay with the ceiling instead of one night.
 
 `search_hotels` sets `total_price_usd = price_per_night × nights`, which is the price of a single
 room. `compute_fairness` then divides that by `len(members)`. An eight-person group is therefore

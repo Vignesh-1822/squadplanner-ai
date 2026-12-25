@@ -20,6 +20,8 @@ _CACHE_TTL_HOURS = 12
 
 # Small towns have a small search radius in the dataset, but their hotels are often one town over.
 _MIN_HOTEL_RADIUS_KM = 30.0
+_ESTIMATED_NIGHTLY_USD = 120.0
+GUESTS_PER_ROOM = 2
 
 
 class SerpAPILimitReached(Exception):
@@ -115,14 +117,25 @@ async def _enrich_hotel_with_place(
     return HotelResult(**enriched)
 
 
-async def _estimated_hotel(destination: str, coords: dict | None = None) -> HotelResult:
+def _nights(check_in: str, check_out: str) -> int:
+    try:
+        stay = datetime.strptime(check_out, "%Y-%m-%d") - datetime.strptime(check_in, "%Y-%m-%d")
+    except ValueError:
+        return 1
+    return max(stay.days, 1)
+
+
+async def _estimated_hotel(
+    destination: str, coords: dict | None = None, nights: int = 1, rooms: int = 1
+) -> HotelResult:
     hotel = HotelResult(
         name="Estimated Hotel",
         address=destination,
-        price_per_night_usd=120.0,
-        total_price_usd=0.0,
+        price_per_night_usd=_ESTIMATED_NIGHTLY_USD,
+        total_price_usd=round(_ESTIMATED_NIGHTLY_USD * nights * rooms, 2),
         rating=0.0,
         is_estimated=True,
+        rooms=rooms,
     )
     if coords and coords.get("lat") is not None and coords.get("lng") is not None:
         hotel["lat"] = float(coords["lat"])
@@ -134,8 +147,10 @@ async def _recorded_estimated_hotel(
     request: dict,
     destination: str,
     coords: dict | None = None,
+    nights: int = 1,
+    rooms: int = 1,
 ) -> HotelResult:
-    result = await _estimated_hotel(destination, coords)
+    result = await _estimated_hotel(destination, coords, nights, rooms)
     record_tool("search_hotels", request, dict(result))
     return result
 
@@ -325,8 +340,14 @@ async def search_hotels(
     check_out: str,
     budget_ceiling_usd: float,
     coords: dict | None = None,
+    rooms: int = 1,
 ) -> HotelResult:
-    """Return the best hotel under budget; fall back to estimate on errors or quota."""
+    """Return the cheapest nearby hotel; fall back to estimate on errors or quota.
+
+    ``budget_ceiling_usd`` covers the whole stay for every room. ``rooms`` is left out of the
+    replay request because the recorded fixtures are keyed without it.
+    """
+    nights = _nights(check_in, check_out)
     replay_request = {
         "destination": destination,
         "check_in": check_in,
@@ -342,7 +363,7 @@ async def search_hotels(
     place_name = f"{destination}, {row['state']}" if row else destination
     radius_km = max(float((row or {}).get("search_radius_km") or 0), _MIN_HOTEL_RADIUS_KM)
 
-    cache_key = f"hotels:v2:{place_name}:{check_in}:{check_out}:{int(budget_ceiling_usd)}"
+    cache_key = f"hotels:v3:{place_name}:{check_in}:{check_out}:{int(budget_ceiling_usd)}:{rooms}"
     collection = get_collection("api_cache")
 
     try:
@@ -369,7 +390,7 @@ async def search_hotels(
         except SerpAPILimitReached as limit_exc:
             print(f"search_hotels falling back to estimated hotel: {limit_exc}")
             logger.warning("SerpAPI limit reached — returning estimated hotel for %s", destination)
-            return await _recorded_estimated_hotel(replay_request, destination, coords)
+            return await _recorded_estimated_hotel(replay_request, destination, coords, nights, rooms)
 
         async with httpx.AsyncClient(timeout=20) as client:
             print(
@@ -384,6 +405,7 @@ async def search_hotels(
                     "q": f"hotels in {place_name}",
                     "check_in_date": check_in,
                     "check_out_date": check_out,
+                    "adults": GUESTS_PER_ROOM,  # so the nightly rate is for one shared room
                     "api_key": settings.serpapi_key,
                     "currency": "USD",
                 },
@@ -400,34 +422,25 @@ async def search_hotels(
                 "No hotel within %.0f km of %s (%d returned) — using an estimate",
                 radius_km, place_name, len(found),
             )
-            return await _recorded_estimated_hotel(replay_request, destination, coords)
+            return await _recorded_estimated_hotel(replay_request, destination, coords, nights, rooms)
 
-        check_in_dt = datetime.strptime(check_in, "%Y-%m-%d")
-        check_out_dt = datetime.strptime(check_out, "%Y-%m-%d")
-        nights = max((check_out_dt - check_in_dt).days, 1)
-
-        under_budget = [
-            p for p in properties if _price_from_rate(p.get("rate_per_night")) <= budget_ceiling_usd
-        ]
-        over_budget = False
-        if under_budget:
-            pick = min(under_budget, key=lambda p: _price_from_rate(p.get("rate_per_night")))
-        else:
-            pick = min(properties, key=lambda p: _price_from_rate(p.get("rate_per_night")))
-            over_budget = True
-
-        price_per_night = _price_from_rate(pick.get("rate_per_night"), fallback=120.0)
+        pick = min(properties, key=lambda p: _price_from_rate(p.get("rate_per_night")))
+        price_per_night = _price_from_rate(
+            pick.get("rate_per_night"), fallback=_ESTIMATED_NIGHTLY_USD
+        )
+        total_price = round(price_per_night * nights * rooms, 2)
         name = pick.get("name", "Unknown Hotel")
-        if over_budget:
+        if total_price > budget_ceiling_usd:
             name += " (over budget)"
 
         result = HotelResult(
             name=name,
             address=pick.get("description", destination),
             price_per_night_usd=price_per_night,
-            total_price_usd=round(price_per_night * nights, 2),
+            total_price_usd=total_price,
             rating=float(pick.get("overall_rating", 0.0)),
             is_estimated=False,
+            rooms=rooms,
         )
         # Google's own position for the hotel wins over a text search for its name, which can land
         # on another branch of the same chain. Places still supplies the address and place id.
@@ -449,7 +462,7 @@ async def search_hotels(
     except Exception as exc:  # noqa: BLE001
         logger.error("search_hotels error: %s", exc)
         print(f"search_hotels falling back to estimated hotel after exception: {exc!r}")
-        return await _recorded_estimated_hotel(replay_request, destination, coords)
+        return await _recorded_estimated_hotel(replay_request, destination, coords, nights, rooms)
 
 
 if __name__ == "__main__":
