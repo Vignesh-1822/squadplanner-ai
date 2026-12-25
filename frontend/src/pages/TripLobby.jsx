@@ -2,6 +2,7 @@ import { useParams, useNavigate, Navigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Users, Mail, Copy, PlusCircle, RefreshCw, CheckCircle2, X, Sparkles } from "lucide-react"
 import { getTripById, generateTrip, removeMember } from "@/services/ApiList"
+import UserAvatar from "@/atoms/UserAvatar"
 import TripLoader from "@/molecules/TripLoader"
 import { useAuth } from "@/store/authStore"
 import { isPlanning, isComplete, lobbyRefetchInterval, MEMBER_READY, MEMBER_JOINED } from "@/lib/tripStatus"
@@ -133,17 +134,13 @@ const TripLobby = () => {
                   <div key={email || idx} className="flex items-center justify-between p-3.5 rounded-xl bg-white/50 border border-slate-100/50 shadow-sm transition-all hover:bg-white/60">
                     <div className="flex items-center gap-3">
                       <div className="relative">
-                        {member.avatar_url ? (
-                          <img
-                            className={`size-10 rounded-full object-cover ring-2 ${isReady ? "ring-primary" : "ring-transparent"}`}
-                            src={member.avatar_url}
-                            alt={member.name}
-                          />
-                        ) : (
-                          <div className={`size-10 rounded-full flex items-center justify-center text-white font-black text-sm shadow-sm ${avatarBg} ring-2 ${isReady ? "ring-primary" : "ring-transparent"}`}>
-                            {initial}
-                          </div>
-                        )}
+                        <UserAvatar
+                          src={member.avatar_url}
+                          alt={member.name}
+                          initials={initial}
+                          className={`size-10 rounded-full ring-2 ${isReady ? "ring-primary" : "ring-transparent"}`}
+                          fallbackClassName={`text-white font-black text-sm shadow-sm ${avatarBg}`}
+                        />
                         <span className={`absolute bottom-0 right-0 size-3 rounded-full border border-white ${isReady ? "bg-green-500" : isJoined ? "bg-amber-400" : "bg-slate-300"}`}></span>
                       </div>
                       <div>

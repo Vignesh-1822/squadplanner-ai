@@ -1,6 +1,7 @@
 import { NavLink, Link, useNavigate } from "react-router-dom"
 import { PlusCircle, Settings, LogOut } from "lucide-react"
 import Logo from "@/atoms/Logo"
+import UserAvatar from "@/atoms/UserAvatar"
 import { useAuth } from "@/store/authStore"
 import { logout } from "@/services/ApiList"
 import { toast } from "sonner"
@@ -75,11 +76,12 @@ const HomeHeader = () => {
                 onClick={() => setProfileMenuOpen(!profileMenuOpen)}
                 className="w-9 h-9 rounded-full border-2 border-primary bg-slate-900 flex items-center justify-center text-primary font-bold text-xs cursor-pointer overflow-hidden shadow-sm hover:scale-105 active:scale-95 transition-transform ml-1.5 flex-shrink-0"
               >
-                {user?.avatar_url ? (
-                  <img src={user.avatar_url} alt="Profile" className="w-full h-full object-cover" />
-                ) : (
-                  user?.name ? user.name.slice(0, 2).toUpperCase() : user?.email ? user.email.slice(0, 2).toUpperCase() : "U"
-                )}
+                <UserAvatar
+                  src={user?.avatar_url}
+                  alt="Profile"
+                  initials={(user?.name || user?.email || "U").slice(0, 2).toUpperCase()}
+                  className="w-full h-full"
+                />
               </div>
 
               {profileMenuOpen && (

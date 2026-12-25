@@ -9,6 +9,7 @@ const SquadInviteInput = ({ members, onAdd, onRemove }) => {
   const handleKeyDown = (e) => {
     if ((e.key === "Enter" || e.key === ",") && value.trim()) {
       e.preventDefault()
+      if (!e.currentTarget.reportValidity()) return
       onAdd(value.trim())
       setValue("")
     }
@@ -24,11 +25,17 @@ const SquadInviteInput = ({ members, onAdd, onRemove }) => {
       <div className="flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2.5 bg-white/60 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
         <UserPlus size={15} className="text-gray-400 flex-shrink-0" />
         <input
-          type="text"
+          type="email"
+          name="inviteDraft" // the form reads an address still in the box when it submits
+          // The browser alone accepts "bob@home"; ask for a dot too, as the server does. A typed
+          // address that fails this also stops the form from submitting without it.
+          pattern="[^@\s]+@[^@\s]+\.[^@\s]+"
+          title="Enter a full email address, like alex@example.com"
+          aria-label="Invite by email"
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Email or username"
+          placeholder="Email address"
           className="flex-1 bg-transparent text-sm text-gray-700 placeholder:text-gray-400 outline-none"
         />
       </div>
@@ -46,6 +53,8 @@ const SquadInviteInput = ({ members, onAdd, onRemove }) => {
               </div>
               <span className="text-xs font-medium text-gray-700">{m}</span>
               <button
+                type="button" // the default, submit, would create the trip
+                aria-label={`Remove ${m}`}
                 onClick={() => onRemove(m)}
                 className="text-gray-400 hover:text-gray-600 transition-colors ml-0.5"
               >

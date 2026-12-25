@@ -11,8 +11,9 @@ const NewTrip = () => {
   const [members, setMembers] = useState([])
   const [isLoading, setIsLoading] = useState(false)
 
-  const handleAddMember = (name) => {
-    if (!members.includes(name)) setMembers((prev) => [...prev, name])
+  const handleAddMember = (email) => {
+    const isSame = (m) => m.toLowerCase() === email.toLowerCase()
+    setMembers((prev) => (prev.some(isSame) ? prev : [...prev, email]))
   }
 
   const handleRemoveMember = (name) => {
@@ -21,12 +22,14 @@ const NewTrip = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    // Clicking Create Trip without pressing Enter first used to drop the last address.
+    const draft = e.currentTarget.elements.inviteDraft.value.trim()
     setIsLoading(true)
 
     try {
       const data = await createTrip({
         trip_name: tripName,
-        invited_emails: members,
+        invited_emails: draft ? [...members, draft] : members,
       })
 
       navigate(`/trips/${data.trip_id}/invites-sent`)

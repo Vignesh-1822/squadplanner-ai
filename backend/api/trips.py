@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -32,6 +33,30 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/trips", tags=["trips"])
 _background_tasks: set[asyncio.Task[Any]] = set()
+_EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
+
+
+def _clean_invites(emails: list[str], created_by: str) -> list[str]:
+    """Trim, drop blanks, repeats and the creator, and reject anything that isn't an email.
+
+    An invitee who can never sign in stays "pending" forever, which blocks planning for everyone
+    until the leader removes them. Raises here rather than in a Pydantic validator so ``detail``
+    is one sentence the UI can show, not a list of validation errors.
+    """
+    seen = {created_by.lower()}
+    cleaned: list[str] = []
+    for raw in emails:
+        email = raw.strip()
+        if not email or email.lower() in seen:
+            continue
+        if not _EMAIL_PATTERN.fullmatch(email):
+            raise HTTPException(
+                status_code=422,
+                detail=f'"{email}" isn\'t a valid email address. Remove it or correct it, then try again.',
+            )
+        seen.add(email.lower())
+        cleaned.append(email)
+    return cleaned
 
 
 class MemberRequest(BaseModel):
@@ -173,20 +198,20 @@ async def create_trip(
     current_user: dict = Depends(get_current_user),
     trips: Any = Depends(get_trips_collection),
 ):
+    created_by = current_user["email"]
+    invited_emails = _clean_invites(body.invited_emails, created_by)
     trip_id = str(uuid.uuid4())
     invite_code = secrets.token_urlsafe(8)
     initial_state = _initial_trip_state(trip_id, body.trip_name)
     now = datetime.now(timezone.utc).isoformat()
-    created_by = current_user["email"]
 
     # The creator is a first-class squad member and the trip leader. Guests invited by email
     # start as "pending" until they join and submit preferences.
     invited_members = [
         {"email": created_by, "status": "joined", "is_leader": True}
     ]
-    for email in body.invited_emails:
-        if email and email != created_by:
-            invited_members.append({"email": email, "status": "pending", "is_leader": False})
+    for email in invited_emails:
+        invited_members.append({"email": email, "status": "pending", "is_leader": False})
 
     await trips.insert_one(
         {
@@ -194,7 +219,7 @@ async def create_trip(
             "trip_id": trip_id,
             "trip_name": body.trip_name,
             "created_by": created_by,
-            "invited_emails": body.invited_emails,
+            "invited_emails": invited_emails,
             "invited_members": invited_members,
             "invite_code": invite_code,
             "status": "pending",
@@ -204,9 +229,9 @@ async def create_trip(
         }
     )
 
-    if body.invited_emails:
+    if invited_emails:
         async def _send_invites():
-            for email in body.invited_emails:
+            for email in invited_emails:
                 try:
                     await send_trip_invite(email, body.trip_name, invite_code)
                 except Exception as exc:

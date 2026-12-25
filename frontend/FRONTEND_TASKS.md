@@ -360,6 +360,10 @@ and is now an initials badge.
 
 ## Changelog
 
+- **2026-12-23** — **Invites must be emails.** The invite box took any text, and an invitee who can
+  never sign in blocks planning; both the box and `POST /trips` now reject it. An address still in
+  the box when Create Trip is clicked is kept, and the remove button no longer submits the form.
+  Profile photos that fail to load fall back to initials (`atoms/UserAvatar.jsx`).
 - **2026-12-23** — **Travel-themed page loader.** `molecules/TripLoader.jsx` (a plane flying a route
   to a map pin) replaces the pulsing text on every page-level loading state, and the blank screen
   during the sign-in check. Honours reduced motion. Keyframes live in `tailwind.config.js`.

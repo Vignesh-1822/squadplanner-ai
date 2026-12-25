@@ -231,6 +231,30 @@ async def test_create_trip_makes_the_creator_the_leader(monkeypatch):
     ]
 
 
+@pytest.mark.parametrize("bad", ["bob", "bob@home", "a@b.com, c@d.com", "@example.com"])
+@pytest.mark.asyncio
+async def test_create_trip_rejects_an_invite_that_is_not_an_email(bad):
+    collection = FakeCollection({"trip_id": "unused"})
+
+    with pytest.raises(HTTPException) as error:
+        await trips_api.create_trip.__wrapped__(
+            request=None,
+            body=trips_api.CreateTripRequest(trip_name="Denver", invited_emails=["a@example.com", bad]),
+            current_user={"email": "leader@example.com"},
+            trips=collection,
+        )
+
+    assert error.value.status_code == 422
+    assert bad in error.value.detail
+    assert getattr(collection, "inserted", None) is None
+
+
+def test_clean_invites_drops_blanks_repeats_and_the_creator():
+    emails = [" a@example.com ", "", "A@example.com", "Leader@example.com", "b@example.com"]
+
+    assert trips_api._clean_invites(emails, "leader@example.com") == ["a@example.com", "b@example.com"]
+
+
 @pytest.mark.asyncio
 async def test_remove_member_drops_a_straggler(monkeypatch):
     collection = FakeCollection(_trip())
