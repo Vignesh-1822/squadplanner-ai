@@ -14,11 +14,13 @@ from agent.state import ActivityResult, DayPlan, DecisionLogEntry, ItineraryStat
 from config import get_llm
 from tools.google_places import find_place_by_text
 from tools.google_routes import plan_day_routes, plan_stop_routes
+from utils.day_travel import MAX_DAY_TRAVEL_MINUTES, stops_to_drop
 
 logger = logging.getLogger(__name__)
 
 PREFERENCE_DIMENSIONS = ("outdoor", "food", "nightlife", "urban", "shopping")
 CLUSTER_RADIUS_KM = 1.5
+MAX_FEASIBILITY_SWAPS = 2
 
 RESTRICTION_KEYWORDS = {
     "vegetarian": ["beef", "chicken", "pork", "meat", "bacon", "steak"],
@@ -897,52 +899,58 @@ async def plan_routes(state: ItineraryState) -> dict:
     }
 
 
+def _stops_to_drop(day: dict, state: ItineraryState) -> list[dict]:
+    """Stops worth dropping from a day, never one the squad asked to add."""
+    requested = (state.get("refinement_directives") or {}).get("add_place") or []
+    if isinstance(requested, str):
+        requested = [requested]
+    remaining = MAX_FEASIBILITY_SWAPS - int(state.get("feasibility_swap_count") or 0)
+    return stops_to_drop(day, remaining, frozenset(str(name).lower() for name in requested))
+
+
 def check_feasibility(state: ItineraryState) -> str:
-    """Pure router: decide whether a feasibility swap is still needed.
+    """Pure router: swap only when dropping stops would bring a day under the travel limit.
 
-    This MUST NOT mutate state. Conditional-edge routers in LangGraph are pure and any
-    state they mutate is discarded, which previously caused feasibility_swap_count to never
-    advance and the plan_routes -> check_feasibility loop to run until the recursion limit.
-    The actual trim + counter increment happen in apply_feasibility_swap (a node).
+    This MUST NOT mutate state: LangGraph discards anything a router changes. The trim and the
+    counter that bounds the loop are committed by apply_feasibility_swap (a node).
     """
-    if int(state.get("feasibility_swap_count") or 0) >= 2:
-        return "pass"
-
-    for day in state.get("days", []):
-        if int(day.get("total_travel_minutes", 0)) > 180 and len(day.get("activities", [])) > 1:
-            return "swap"
-
+    if any(_stops_to_drop(day, state) for day in state.get("days", [])):
+        return "swap"
     return "pass"
 
 
+def _drop_stop(day: dict, stop: dict) -> None:
+    """Remove a stop from both the day's activities and its schedule."""
+    name = _normalize_name(stop.get("label"))
+    day["activities"] = [
+        activity for activity in day.get("activities", []) if _normalize_name(activity.get("name")) != name
+    ]
+
+    schedule = day.get("schedule", [])
+    planned = [entry for entry in schedule if not _is_meal_entry(entry)]
+    matches = [
+        entry
+        for entry in planned
+        if (label := _normalize_name(entry.get("label"))) and (name in label or label in name)
+    ]
+    # A place found by text search can carry a different name from its schedule entry.
+    matches = matches or [entry for entry in planned if entry.get("time") == stop.get("time")]
+    day["schedule"] = [entry for entry in schedule if not any(entry is match for match in matches)]
+
+
 async def apply_feasibility_swap(state: ItineraryState) -> dict:
-    """Trim one activity (and its matching non-meal stop) from the most travel-heavy day.
+    """Drop the stops that cost the most travel from each day that can be fixed that way.
 
     Performed in a node so the trimmed itinerary and the incremented swap counter are
     actually committed to graph state, guaranteeing the feasibility loop terminates.
     """
     days = deepcopy(state.get("days", []))
-    trimmed_day: Any = None
+    dropped: list[str] = []
 
     for day in days:
-        if int(day.get("total_travel_minutes", 0)) <= 180:
-            continue
-        activities = list(day.get("activities", []))
-        if len(activities) <= 1:
-            continue
-
-        activities.pop()
-        day["activities"] = activities
-
-        schedule = list(day.get("schedule", []))
-        for index in range(len(schedule) - 1, -1, -1):
-            if not _is_meal_entry(schedule[index]):
-                schedule.pop(index)
-                break
-        day["schedule"] = schedule
-
-        trimmed_day = day.get("day_number")
-        break
+        for stop in _stops_to_drop(day, state):
+            _drop_stop(day, stop)
+            dropped.append(f"{stop.get('label')} (day {day.get('day_number')})")
 
     swap_count = int(state.get("feasibility_swap_count") or 0) + 1
     return {
@@ -951,9 +959,7 @@ async def apply_feasibility_swap(state: ItineraryState) -> dict:
         "decision_log": [
             _decision(
                 "apply_feasibility_swap",
-                f"Trimmed an activity from day {trimmed_day} to reduce travel time"
-                if trimmed_day is not None
-                else "No feasible swap target found",
+                f"Dropped to reduce travel time: {', '.join(dropped)}",
                 f"Feasibility swap count: {swap_count}",
             )
         ],
@@ -975,6 +981,11 @@ async def validation_gate(state: ItineraryState) -> dict:
             errors.append(f"Day {day_number} has {len(meals)} meals instead of exactly 3.")
         if len(day.get("activities", [])) == 0:
             errors.append(f"Day {day_number} has no activities.")
+        travel_minutes = int(day.get("total_travel_minutes") or 0)
+        if travel_minutes > MAX_DAY_TRAVEL_MINUTES:
+            constraint_warnings.append(
+                f"Day {day_number} includes about {travel_minutes / 60:.1f} hours of travel."
+            )
 
     keywords = _restriction_keywords(state.get("members", []))
     for day in days:

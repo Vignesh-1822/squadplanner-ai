@@ -147,3 +147,51 @@ async def test_pointless_flight_searches_spend_no_quota(serp, origin, destinatio
 
     assert serp["calls"] == []
     assert flight["is_estimated"] is True
+
+
+@pytest.mark.asyncio
+async def test_hotel_total_covers_every_room_for_every_night(serp):
+    serp["response"] = {"properties": [_hotel("Texas Gulf Motel", 28.95, -95.29, 90)]}
+
+    async def search(ceiling):
+        return await serpapi.search_hotels(
+            "Surfside Beach", "2026-09-08", "2026-09-11", ceiling, SURFSIDE_TX, rooms=4
+        )
+
+    hotel = await search(1080)
+    assert (hotel["rooms"], hotel["price_per_night_usd"], hotel["total_price_usd"]) == (4, 90, 1080)
+    assert hotel["name"] == "Texas Gulf Motel"
+    # $90 a night is under $1,000, but the ceiling is for the whole stay.
+    assert (await search(1000))["name"].endswith("(over budget)")
+
+
+@pytest.mark.asyncio
+async def test_estimated_hotel_is_not_free(serp):
+    serp["response"] = {"properties": []}
+
+    hotel = await serpapi.search_hotels(
+        "Surfside Beach", "2026-09-08", "2026-09-11", 500, SURFSIDE_TX, rooms=2
+    )
+
+    assert hotel["is_estimated"] is True
+    assert hotel["total_price_usd"] == 120 * 3 * 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("people", "rooms"), [(1, 1), (2, 1), (3, 2), (8, 4)])
+async def test_two_people_share_each_room(monkeypatch, people, rooms):
+    from agent.nodes import hotel_searcher
+
+    async def fake_search(**kwargs):
+        return {"name": "Hotel", "total_price_usd": 0.0, "rooms": kwargs["rooms"]}
+
+    monkeypatch.setattr(hotel_searcher, "search_hotels", fake_search)
+    result = await hotel_searcher.search_hotel(
+        {
+            "members": [{"budget_usd": 1000}] * people,
+            "selected_destination": "Newport",
+            "start_date": "2026-09-08",
+            "end_date": "2026-09-11",
+        }
+    )
+    assert result["hotel"]["rooms"] == rooms

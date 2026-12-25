@@ -85,6 +85,7 @@ const OverviewTab = () => {
                   </p>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
                     {formatMoney(hotel.price_per_night_usd)} / night
+                    {hotel.rooms > 1 && ` × ${hotel.rooms} rooms`}
                   </p>
                 </div>
                 <span className="text-[10px] font-black text-green-700 bg-green-100 px-3 py-1.5 rounded-full uppercase tracking-wider">

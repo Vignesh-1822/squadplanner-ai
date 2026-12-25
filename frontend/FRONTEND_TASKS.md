@@ -360,6 +360,8 @@ and is now an initials badge.
 
 ## Changelog
 
+- **2026-12-24** — **Room count on the hotel card.** The trip overview shows "× N rooms" next to the
+  nightly rate, because the hotel total now covers every room. Older trips have no `hotel.rooms`.
 - **2026-12-23** — **Invites must be emails.** The invite box took any text, and an invitee who can
   never sign in blocks planning; both the box and `POST /trips` now reject it. An address still in
   the box when Create Trip is clicked is kept, and the remove button no longer submits the form.

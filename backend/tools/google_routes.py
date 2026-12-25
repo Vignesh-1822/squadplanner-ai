@@ -8,10 +8,20 @@ from langsmith import traceable
 from agent.state import ActivityResult
 from config import settings
 from evals.replay.tools import NO_REPLAY, ReplayRecordingError, record_tool, replay_tool
+from utils.destinations import distance_km
 
 logger = logging.getLogger(__name__)
 
 _FALLBACK_ROUTE = {"distance_meters": 0, "duration_seconds": 0, "polyline": "", "mode": "WALK"}
+
+# Straight-line distance, so roughly a 20-25 minute walk on real streets.
+_MAX_WALK_KM = 1.5
+
+
+def travel_mode(origin_lat: float, origin_lng: float, dest_lat: float, dest_lng: float) -> str:
+    """Walk short legs, drive the rest."""
+    distance = distance_km(origin_lat, origin_lng, dest_lat, dest_lng)
+    return "WALK" if distance <= _MAX_WALK_KM else "DRIVE"
 
 
 @traceable(name="get_route", run_type="tool")
@@ -95,7 +105,8 @@ async def plan_day_routes(activities: list[ActivityResult]) -> dict:
     total_seconds = 0
 
     for a, b in zip(activities, activities[1:]):
-        route = await get_route(a["lat"], a["lng"], b["lat"], b["lng"])
+        points = (a["lat"], a["lng"], b["lat"], b["lng"])
+        route = await get_route(*points, mode=travel_mode(*points))
         routes.append(route)
         total_seconds += route["duration_seconds"]
 
@@ -117,12 +128,13 @@ async def plan_stop_routes(stops: list[dict]) -> dict:
     total_seconds = 0
 
     for origin, destination in zip(routable_stops, routable_stops[1:]):
-        route = await get_route(
+        points = (
             float(origin["lat"]),
             float(origin["lng"]),
             float(destination["lat"]),
             float(destination["lng"]),
         )
+        route = await get_route(*points, mode=travel_mode(*points))
         routes.append(
             {
                 **route,
