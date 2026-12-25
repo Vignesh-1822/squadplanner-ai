@@ -360,6 +360,9 @@ and is now an initials badge.
 
 ## Changelog
 
+- **2026-12-24** — **Every page works on phones.** Below `lg` the header's links move into a menu and
+  Home and My Trips scroll as normal pages; forms, the lobby and the itinerary use one column.
+  Checked at 320, 375 and 720px, and at desktop width, against fake API data. Not yet on a real phone.
 - **2026-12-23** — **Invites must be emails.** The invite box took any text, and an invitee who can
   never sign in blocks planning; both the box and `POST /trips` now reject it. An address still in
   the box when Create Trip is clicked is kept, and the remove button no longer submits the form.
