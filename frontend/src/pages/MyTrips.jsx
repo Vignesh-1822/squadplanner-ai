@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plane, Umbrella, Ship, Calendar, CheckCircle2, Clock, Sparkles, Plus, Filter, Check, Trash2 } from "lucide-react"
 import { getTrips, deleteTrip } from "@/services/ApiList"
@@ -374,9 +374,9 @@ const MyTrips = () => {
           <p>© 2026 SquadPlanner</p>
         </div>
         <div className="flex gap-8">
-          <a className="hover:text-primary transition-colors" href="#">Privacy</a>
-          <a className="hover:text-primary transition-colors" href="#">Terms</a>
-          <a className="hover:text-primary transition-colors" href="#">Support</a>
+          <Link className="hover:text-primary transition-colors" to="/privacy">Privacy</Link>
+          <Link className="hover:text-primary transition-colors" to="/terms">Terms</Link>
+          <Link className="hover:text-primary transition-colors" to="/support">Support</Link>
         </div>
       </footer>
     </main>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google"
 import { Eye, EyeOff, Zap, Users, Quote } from "lucide-react"
 import { register, login, googleAuth } from "@/services/ApiList"
@@ -91,9 +91,9 @@ export default function Auth() {
               <span className="text-xl font-black text-slate-900 uppercase tracking-tighter">SquadPlanner</span>
             </div>
             <div className="hidden md:flex items-center gap-6">
-              <a className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" href="#">Product</a>
-              <a className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" href="#">Community</a>
-              <a className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" href="#">Pricing</a>
+              <Link className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" to="/product">Product</Link>
+              <Link className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" to="/community">Community</Link>
+              <Link className="text-slate-500 text-sm font-bold hover:bg-[#d1f94d]/20 transition-colors px-3 py-1 rounded-lg" to="/pricing">Pricing</Link>
             </div>
             <button
               onClick={handleGetStarted}
@@ -313,9 +313,9 @@ export default function Auth() {
               © 2024 SquadPlanner. Built for Kinetic Serenity.
             </div>
             <div className="flex gap-6">
-              <a className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" href="#">Privacy Policy</a>
-              <a className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" href="#">Terms of Service</a>
-              <a className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" href="#">System Status</a>
+              <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/privacy">Privacy Policy</Link>
+              <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/terms">Terms of Service</Link>
+              <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/status">System Status</Link>
             </div>
           </div>
         </footer>
