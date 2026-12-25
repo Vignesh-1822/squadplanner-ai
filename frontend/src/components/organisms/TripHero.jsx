@@ -24,14 +24,14 @@ const TripHero = ({ tripName, destination, image, startDate, endDate }) => {
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-slate-950/20" />
 
       <div className="relative z-10 w-full p-6 md:p-8 flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0 max-w-full">
           {destination && (
             <span className="inline-flex items-center gap-1.5 text-primary text-[10px] font-black uppercase tracking-[0.2em]">
               <MapPin size={12} />
               {destination}
             </span>
           )}
-          <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-none">
+          <h1 className="text-3xl md:text-5xl font-black text-white tracking-tight leading-none break-words">
             {tripName || destination || "Your trip"}
           </h1>
           <p className="flex items-center gap-2 text-white/70 text-sm font-medium">

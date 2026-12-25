@@ -58,7 +58,7 @@ const TripVibe = ({ members = [] }) => {
   return (
     <section className="bg-white/60 backdrop-blur-xl rounded-3xl border border-white/70 shadow-sm p-6 lg:col-span-2 flex flex-col justify-between">
       <div>
-        <header className="flex items-center justify-between gap-3 mb-6">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-4 sm:mb-6">
           <h2 className="flex items-center gap-2.5 text-xl font-black text-slate-900 tracking-tight">
             <Activity size={22} className="text-[#ff71cf]" />
             Trip Vibe
@@ -68,9 +68,9 @@ const TripVibe = ({ members = [] }) => {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-center">
           {/* Left: SVG Radar Chart (Extra Large with full label clearances) */}
-          <div className="relative flex items-center justify-center p-2 min-h-[290px]">
+          <div className="relative flex items-center justify-center p-2 md:min-h-[290px]">
             <svg
               viewBox="-22 -14 144 128"
               className="w-full max-w-[340px] h-auto overflow-visible"
