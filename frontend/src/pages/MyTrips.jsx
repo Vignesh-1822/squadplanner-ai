@@ -62,12 +62,12 @@ const MyTrips = () => {
   }
 
   return (
-    <main className="flex-1 max-w-7xl mx-auto w-full px-8 py-10 flex flex-col min-h-0 overflow-hidden space-y-6">
+    <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-6 lg:py-10 flex flex-col lg:min-h-0 lg:overflow-hidden space-y-6">
       {/* Hero Section */}
       <section className="space-y-4 flex-shrink-0">
         <p className="text-xs font-black uppercase tracking-[0.3em] text-slate-500 opacity-60">Active Journeys</p>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <h2 className="text-5xl md:text-7xl font-black leading-none tracking-tight text-slate-900">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 md:gap-6">
+          <h2 className="text-4xl sm:text-5xl md:text-7xl font-black leading-none tracking-tight text-slate-900">
             Where to <span className="relative inline-block isolate">next?<span className="absolute bottom-1.5 left-0 w-full h-4 bg-primary/40 -z-10"></span></span>
           </h2>
           <div className="flex gap-3 relative">
@@ -83,7 +83,7 @@ const MyTrips = () => {
             </button>
             
             {filterOpen && (
-              <div className="absolute right-0 top-full mt-2 w-64 bg-white/95 backdrop-blur-md rounded-3xl p-5 border border-white/80 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute left-0 md:left-auto md:right-0 top-full mt-2 w-64 bg-white/95 backdrop-blur-md rounded-3xl p-5 border border-white/80 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3.5">
                   FILTER BY STATUS
                 </div>
@@ -206,8 +206,8 @@ const MyTrips = () => {
       </section>
 
       {/* Clean Minimal Grid Area (only this scrolls internally if cards overflow) */}
-      <div className="flex-1 overflow-y-auto min-h-0 pr-1 py-2 custom-scroll">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="flex-1 lg:overflow-y-auto lg:min-h-0 lg:pr-1 py-2 custom-scroll">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
           {trips.filter((trip) => {
             if (selectedStatus.length === 0) return true
             const isReady = isComplete(trip.status)
@@ -250,7 +250,7 @@ const MyTrips = () => {
             return (
               <div
                 key={trip.trip_id}
-                className="breezy-glass rounded-[2rem] p-8 flex flex-col justify-between hover-lift relative group min-h-[320px]"
+                className="breezy-glass rounded-[2rem] p-6 sm:p-8 flex flex-col justify-between hover-lift relative group min-h-[320px]"
               >
                 <div className="space-y-8">
                   <div className="flex justify-between items-center">
@@ -286,7 +286,7 @@ const MyTrips = () => {
                   </div>
                 </div>
 
-                <div className="mt-8 flex items-center justify-between">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <div className="flex -space-x-2">
                       {displayedMembers.map((member, idx) => {
@@ -348,7 +348,7 @@ const MyTrips = () => {
           {/* Add New Placeholder Card */}
           <div
             onClick={() => navigate("/trips/new")}
-            className="border-2 border-dashed border-primary/40 rounded-[2rem] p-12 flex flex-col items-center justify-center text-center space-y-6 hover:bg-primary/5 transition-all group cursor-pointer"
+            className="border-2 border-dashed border-primary/40 rounded-[2rem] p-8 sm:p-12 flex flex-col items-center justify-center text-center space-y-6 hover:bg-primary/5 transition-all group cursor-pointer"
           >
             <div className="w-16 h-16 bg-primary/20 text-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
               <Plus size={32} strokeWidth={3} />
@@ -365,7 +365,7 @@ const MyTrips = () => {
       </div>
 
       {/* Minimal Footer */}
-      <footer className="max-w-7xl mx-auto w-full py-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-8 text-slate-400 text-[10px] font-black uppercase tracking-widest flex-shrink-0">
+      <footer className="max-w-7xl mx-auto w-full py-4 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 md:gap-8 text-slate-400 text-[10px] font-black uppercase tracking-widest flex-shrink-0">
         <div className="flex items-center gap-4">
           <div className="w-8 h-8 bg-slate-50 flex items-center justify-center rounded-lg border border-slate-100">
             <Plane className="text-primary" size={16} />

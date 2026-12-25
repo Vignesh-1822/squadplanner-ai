@@ -36,16 +36,16 @@ const TimelineItem = ({ item }) => {
   return (
     <article className="flex gap-4">
       {/* Clock rail */}
-      <div className="shrink-0 w-14 pt-4 text-right">
+      <div className="hidden sm:block shrink-0 w-14 pt-4 text-right">
         <span className="text-xs font-black text-slate-900 tabular-nums">{time || ""}</span>
       </div>
 
-      <div className="flex-1 bg-white/60 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-4 hover:shadow-md transition-shadow flex gap-4">
+      <div className="flex-1 bg-white/60 backdrop-blur-md rounded-2xl border border-white/70 shadow-sm p-3 sm:p-4 hover:shadow-md transition-shadow flex gap-3 sm:gap-4 min-w-0">
         {/* Thumbnail. `activity.image_url` is rendered when present; nothing populates it yet —
             venue photos need a Google Places proxy, since their terms forbid caching. Until
             then the category wash stands in. */}
         <div
-          className={`relative shrink-0 w-32 h-28 md:w-56 md:h-44 rounded-xl overflow-hidden bg-gradient-to-br ${wash} flex items-center justify-center`}
+          className={`relative shrink-0 w-20 h-20 sm:w-32 sm:h-28 md:w-56 md:h-44 rounded-xl overflow-hidden bg-gradient-to-br ${wash} flex items-center justify-center`}
         >
           {showImage ? (
             <img
@@ -65,6 +65,8 @@ const TimelineItem = ({ item }) => {
         <div className="flex items-start justify-between gap-3 mb-2">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 leading-none mb-1">
+              {/* Phones have no room for the clock rail, so the time sits here. */}
+              {time && <span className="sm:hidden text-slate-900 tabular-nums">{time} · </span>}
               {type === "meal" ? "Meal" : activity?.category || "Stop"}
             </p>
             <h3 className="font-black text-slate-900 leading-tight">{activity?.name || label}</h3>

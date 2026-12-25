@@ -15,7 +15,7 @@ const TripFlowLayout = () => (
         `,
       }}
     >
-      <header className="px-8 pt-6 pb-2">
+      <header className="px-4 sm:px-8 pt-5 sm:pt-6 pb-2">
         <Logo />
       </header>
       <Outlet />

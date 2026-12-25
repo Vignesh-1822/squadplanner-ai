@@ -58,7 +58,7 @@ const PreviousTrips = ({ trips = MOCK_TRIPS }) => (
     </div>
 
     {/* Trip thumbnails */}
-    <div className="flex gap-2 h-[130px] mb-4">
+    <div className="flex gap-2 h-[130px] mb-4 overflow-x-auto">
       {trips.map((trip) => (
         <TripThumb key={trip.id} trip={trip} />
       ))}

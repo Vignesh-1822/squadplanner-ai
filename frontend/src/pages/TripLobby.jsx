@@ -79,9 +79,9 @@ const TripLobby = () => {
   const readiness = trip.total_count ? Math.round((trip.ready_count / trip.total_count) * 100) : 0
 
   return (
-    <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-6 lg:px-12 overflow-y-auto">
+    <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 lg:px-12 overflow-y-auto">
       {/* Hero Header Section */}
-      <div className="flex items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/20 text-slate-800 text-[10px] font-bold uppercase tracking-wider">
             <span className="relative flex h-1.5 w-1.5">
@@ -91,7 +91,7 @@ const TripLobby = () => {
             Live Lobby
           </div>
           <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-none">
-            Trip Lobby: <span className="text-primary bg-slate-900 px-3 py-1 rounded-xl inline-block ml-1 not-italic font-black text-xl md:text-2xl">{trip.trip_name}</span>
+            Trip Lobby: <span className="text-primary bg-slate-900 px-3 py-1 rounded-xl inline-block mt-1 sm:mt-0 sm:ml-1 not-italic font-black text-xl md:text-2xl">{trip.trip_name}</span>
           </h1>
           <p className="text-slate-500 text-xs font-medium">Waiting for the squad to sync their vibes...</p>
         </div>
@@ -99,7 +99,7 @@ const TripLobby = () => {
         <div className="flex items-center">
           <button
             onClick={handleCopyLink}
-            className="flex items-center justify-center gap-2 px-5 h-10 bg-primary text-black rounded-xl text-xs font-bold hover:brightness-105 transition-all shadow-md shadow-primary/20 hover:scale-102 active:scale-98 cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 h-10 whitespace-nowrap bg-primary text-black rounded-xl text-xs font-bold hover:brightness-105 transition-all shadow-md shadow-primary/20 hover:scale-102 active:scale-98 cursor-pointer"
           >
             <Copy size={14} />
             Copy Invite Link
@@ -110,7 +110,7 @@ const TripLobby = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content: The Squad */}
         <div className="lg:col-span-2 space-y-4">
-          <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-6 shadow-sm">
+          <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-4 sm:p-6 shadow-sm">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
                 <Users className="text-primary" size={20} />
@@ -131,9 +131,9 @@ const TripLobby = () => {
                 const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length]
 
                 return (
-                  <div key={email || idx} className="flex items-center justify-between p-3.5 rounded-xl bg-white/50 border border-slate-100/50 shadow-sm transition-all hover:bg-white/60">
-                    <div className="flex items-center gap-3">
-                      <div className="relative">
+                  <div key={email || idx} className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white/50 border border-slate-100/50 shadow-sm transition-all hover:bg-white/60">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative shrink-0">
                         <UserAvatar
                           src={member.avatar_url}
                           alt={member.name}
@@ -143,14 +143,14 @@ const TripLobby = () => {
                         />
                         <span className={`absolute bottom-0 right-0 size-3 rounded-full border border-white ${isReady ? "bg-green-500" : isJoined ? "bg-amber-400" : "bg-slate-300"}`}></span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-slate-900 text-sm leading-tight">
+                          <h3 title={email} className="font-bold text-slate-900 text-sm leading-tight truncate">
                             {member.name || email}
                             {isMe && <span className="text-slate-400 font-medium"> (You)</span>}
                           </h3>
                           {member.is_leader && (
-                            <span className="px-2 py-0.5 rounded-full bg-slate-900 text-primary text-[9px] font-black uppercase tracking-widest">
+                            <span className="shrink-0 px-2 py-0.5 rounded-full bg-slate-900 text-primary text-[9px] font-black uppercase tracking-widest">
                               Leader
                             </span>
                           )}
@@ -167,21 +167,22 @@ const TripLobby = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    {/* The line under the name says the same thing, so phones show only the icon. */}
+                    <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                       {isReady ? (
-                        <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-primary/20 text-slate-800 text-[10px] font-bold uppercase tracking-wider">
+                        <div className="flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full bg-primary/20 text-slate-800 text-[10px] font-bold uppercase tracking-wider">
                           <CheckCircle2 size={12} className="text-green-600" />
-                          READY
+                          <span className="hidden sm:inline">READY</span>
                         </div>
                       ) : isJoined ? (
-                        <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wider">
+                        <div className="flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase tracking-wider">
                           <RefreshCw size={12} className="animate-spin" />
-                          SYNCING
+                          <span className="hidden sm:inline">SYNCING</span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
+                        <div className="flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
                           <Mail size={12} />
-                          PENDING
+                          <span className="hidden sm:inline">PENDING</span>
                         </div>
                       )}
 

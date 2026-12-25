@@ -107,13 +107,13 @@ export default function Auth() {
         </header>
 
         {/* Main Content */}
-        <main className="pt-20 pb-8 px-6 max-w-7xl mx-auto w-full flex-grow flex flex-col justify-center overflow-y-auto lg:overflow-visible">
+        <main className="pt-20 pb-8 px-4 sm:px-6 max-w-7xl mx-auto w-full flex-grow flex flex-col justify-center overflow-y-auto lg:overflow-visible">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
 
             {/* Left Column: Value Props */}
             <div className="lg:col-span-5 space-y-8">
               <div className="space-y-4">
-                <h1 className="text-5xl md:text-6xl font-black text-slate-900 tracking-tighter leading-none">
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 tracking-tighter leading-none">
                   Design your <span className="bg-primary px-2">Legacy</span>
                 </h1>
                 <p className="text-slate-600 text-md max-w-md">
@@ -171,8 +171,8 @@ export default function Auth() {
               </div>
             </div>
 
-            {/* Right Column: Authentication Card */}
-            <div className="lg:col-span-7 flex justify-center lg:justify-end" id="auth-card">
+            {/* Right Column: Authentication Card. Comes first on phones, so signing in needs no scrolling. */}
+            <div className="order-first lg:order-none lg:col-span-7 flex justify-center lg:justify-end" id="auth-card">
               <div className="glass-card auth-glass w-full max-w-lg p-6 md:p-8 rounded-2xl shadow-xl relative overflow-hidden">
                 {/* Decor Pulse */}
                 <div className="absolute -top-6 -right-6 w-20 h-20 bg-primary/20 blur-3xl rounded-full animate-pulse"></div>
@@ -310,11 +310,11 @@ export default function Auth() {
 
         {/* Footer */}
         <footer className="bg-slate-50 border-t border-slate-100 py-5 w-full mt-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center px-8 w-full max-w-7xl mx-auto space-y-4 md:space-y-0">
+          <div className="flex flex-col md:flex-row justify-between items-center px-4 sm:px-8 w-full max-w-7xl mx-auto space-y-4 md:space-y-0">
             <div className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500">
               © 2024 SquadPlanner. Built for Kinetic Serenity.
             </div>
-            <div className="flex gap-6">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
               <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/privacy">Privacy Policy</Link>
               <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/terms">Terms of Service</Link>
               <Link className="text-[0.65rem] font-bold uppercase tracking-widest text-slate-500 hover:text-[#d1f94d] transition-colors opacity-80 hover:opacity-100" to="/status">System Status</Link>

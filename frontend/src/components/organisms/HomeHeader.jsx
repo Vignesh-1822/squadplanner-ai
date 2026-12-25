@@ -1,5 +1,5 @@
 import { NavLink, Link, useNavigate } from "react-router-dom"
-import { PlusCircle, Settings, LogOut } from "lucide-react"
+import { PlusCircle, Settings, LogOut, Menu, X } from "lucide-react"
 import Logo from "@/atoms/Logo"
 import UserAvatar from "@/atoms/UserAvatar"
 import { useAuth } from "@/store/authStore"
@@ -19,6 +19,7 @@ const HomeHeader = () => {
   const { user, setUser } = useAuth()
   const navigate = useNavigate()
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
 
   const handleLogout = async () => {
     try {
@@ -34,12 +35,12 @@ const HomeHeader = () => {
   }
   
   return (
-    <header className="flex items-center justify-between px-8 pt-5 pb-3">
+    <header className="relative z-40 flex items-center justify-between px-4 lg:px-8 pt-4 lg:pt-5 pb-3">
       {/* Logo — no background */}
       <Logo />
 
-      {/* Nav tabs — glass pill only around these */}
-      <nav className="flex items-center gap-0.5 bg-white/40 backdrop-blur-md rounded-2xl px-2 py-1.5 border border-white/60 shadow-sm">
+      {/* Nav tabs — glass pill only around these; phones and tablets get the menu below */}
+      <nav className="hidden lg:flex items-center gap-0.5 bg-white/40 backdrop-blur-md rounded-2xl px-2 py-1.5 border border-white/60 shadow-sm">
         {tabs.map(({ label, to, end }) => (
           <NavLink
             key={to}
@@ -59,21 +60,26 @@ const HomeHeader = () => {
       </nav>
 
       {/* Actions — no background */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1 sm:gap-1.5">
         {user ? (
           <>
             <Link
               to="/trips/new"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-black text-sm font-bold hover:bg-primary-dim transition-colors volt-glow ml-1"
+              aria-label="Plan a new trip"
+              className="flex items-center gap-1.5 h-9 px-3 sm:px-4 rounded-full bg-primary text-black text-sm font-bold hover:bg-primary-dim transition-colors volt-glow ml-1"
             >
               <PlusCircle size={14} />
-              Plan a new trip
+              <span className="hidden min-[360px]:inline sm:hidden">New</span>
+              <span className="hidden sm:inline">Plan a new trip</span>
             </Link>
 
             {/* Profile Icon & Menu Dropdown Wrapper */}
             <div className="relative">
               <div 
-                onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                onClick={() => {
+                  setNavOpen(false)
+                  setProfileMenuOpen(!profileMenuOpen)
+                }}
                 className="w-9 h-9 rounded-full border-2 border-primary bg-slate-900 flex items-center justify-center text-primary font-bold text-xs cursor-pointer overflow-hidden shadow-sm hover:scale-105 active:scale-95 transition-transform ml-1.5 flex-shrink-0"
               >
                 <UserAvatar
@@ -118,7 +124,40 @@ const HomeHeader = () => {
             Sign In
           </Link>
         )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setProfileMenuOpen(false)
+            setNavOpen(!navOpen)
+          }}
+          aria-label={navOpen ? "Close menu" : "Open menu"}
+          aria-expanded={navOpen}
+          className="lg:hidden size-10 flex items-center justify-center rounded-full text-slate-700 hover:bg-white/60 transition-colors"
+        >
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
+
+      {navOpen && (
+        <nav className="lg:hidden absolute left-4 right-4 top-full bg-white/95 backdrop-blur-md rounded-2xl p-2 border border-white/80 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200">
+          {tabs.map(({ label, to, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              onClick={() => setNavOpen(false)}
+              className={({ isActive }) =>
+                `block px-4 py-3 rounded-xl text-sm transition-colors ${
+                  isActive ? "bg-primary/20 text-black font-bold" : "text-slate-600 font-medium"
+                }`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </header>
   )
 }

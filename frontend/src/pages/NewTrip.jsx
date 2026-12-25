@@ -43,10 +43,10 @@ const NewTrip = () => {
   }
 
   return (
-    <main className="flex-1 flex items-center justify-center px-6 pb-8">
+    <main className="flex-1 flex items-center justify-center px-4 sm:px-6 pb-8">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-black text-gray-900 leading-tight">Plan a New Trip</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 leading-tight">Plan a New Trip</h1>
           <p className="text-gray-500 text-sm mt-2">Set the stage for your next group adventure.</p>
         </div>
 

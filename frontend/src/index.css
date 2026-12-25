@@ -203,3 +203,12 @@
   white-space: nowrap;
 }
 .leaflet-tooltip.stop-name-label::before { border-top-color: rgba(15, 23, 42, 0.92); }
+
+/* iOS zooms the page when a focused field's text is under 16px, and doesn't zoom back out. */
+@media (pointer: coarse) {
+  input:not(.ant-picker input),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

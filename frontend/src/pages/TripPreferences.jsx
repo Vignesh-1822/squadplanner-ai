@@ -8,6 +8,7 @@ import AirportSelect from "@/atoms/AirportSelect"
 import { DatePicker, ConfigProvider } from "antd"
 import dayjs from "dayjs"
 import { submitPreferences } from "@/services/ApiList"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { buildPreferencesPayload, DIETARY_OPTIONS } from "@/lib/tripPayload"
 
 // Keys must match backend/data/destinations.json -> vibe_tags. Labels are ours.
@@ -20,6 +21,7 @@ const DEFAULT_VIBES = [
 ]
 
 const TripPreferences = () => {
+  const isMobile = useIsMobile()
   const navigate = useNavigate()
   const { tripId } = useParams()
   const queryClient = useQueryClient()
@@ -92,7 +94,7 @@ const TripPreferences = () => {
     dateWindows.every((w) => w.start_date && w.end_date)
 
   return (
-    <main className="flex-1 min-h-0 overflow-y-auto px-8 pb-8 pt-2">
+    <main className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 pb-8 pt-2">
       <div className="max-w-3xl mx-auto">
 
         {/* Title Header */}
@@ -100,7 +102,7 @@ const TripPreferences = () => {
           <p className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1">
             Personalize your journey
           </p>
-          <h1 className="text-4xl font-black text-gray-900 italic leading-tight">
+          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 italic leading-tight">
             Trip Preferences
           </h1>
         </div>
@@ -108,13 +110,13 @@ const TripPreferences = () => {
         {/* Form Container */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-          {/* Scrollable Options Container (Constrained to max height) */}
-          <div className="max-h-[520px] overflow-y-auto pr-2 space-y-4 mb-2 border-b border-slate-100 pb-4 min-h-0">
+          {/* Scrolls inside a fixed height on desktop; on phones the page itself scrolls */}
+          <div className="md:max-h-[520px] md:overflow-y-auto md:pr-2 space-y-4 mb-2 border-b border-slate-100 pb-4 min-h-0">
 
             {/* Travel Vibes */}
-            <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-6 shadow-sm">
+            <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-4 sm:p-6 shadow-sm">
               <h2 className="text-lg font-black text-gray-800 italic mb-5">Travel Vibes</h2>
-              <div className="grid grid-cols-2 gap-x-10 gap-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
                 {vibes.map(({ key, label, value }) => (
                   <PreferenceSlider
                     key={key}
@@ -140,6 +142,7 @@ const TripPreferences = () => {
                 },
                 components: {
                   DatePicker: {
+                    cellWidth: 38, // the default follows controlHeight and makes a month wider than a phone
                     activeBorderColor: "#afd528",
                     hoverBorderColor: "#d1f94d",
                     cellActiveWithRangeBg: "rgba(209, 249, 77, 0.2)",
@@ -148,21 +151,24 @@ const TripPreferences = () => {
                 }
               }}
             >
-              <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-6 shadow-sm">
+              <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-4 sm:p-6 shadow-sm">
                 <h2 className="text-lg font-black text-gray-800 italic flex items-center gap-2 mb-5">
                   <CalendarRange size={20} className="text-primary" />
                   Date Windows
                 </h2>
 
                 {/* Scrollable date window list */}
-                <div className="space-y-3 mb-4 max-h-[220px] overflow-y-auto pr-1">
+                <div className="space-y-3 mb-4 md:max-h-[220px] md:overflow-y-auto md:pr-1">
                   {dateWindows.map((window, idx) => (
-                    <div key={idx} className="flex items-center gap-4 p-4 rounded-xl bg-white/40 border border-slate-200/50 shadow-sm">
-                      <div className="flex-grow flex flex-col">
+                    <div key={idx} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl bg-white/40 border border-slate-200/50 shadow-sm">
+                      <div className="flex-grow min-w-0 flex flex-col">
                         <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1.5">
                           Date Range {idx + 1}
                         </label>
                         <DatePicker.RangePicker
+                          inputReadOnly={isMobile} // or the on-screen keyboard covers the calendar
+                          // Two months side by side are wider than a phone, so stack them there.
+                          classNames={{ popup: { root: "max-sm:[&_.ant-picker-panels]:!flex-col max-[359px]:!left-2" } }}
                           value={[
                             window.start_date ? dayjs(window.start_date) : null,
                             window.end_date ? dayjs(window.end_date) : null
@@ -196,8 +202,9 @@ const TripPreferences = () => {
             </ConfigProvider>
 
             {/* Logistics + Personal Notes */}
-            <div className="grid grid-cols-2 gap-4">
-              <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-6 flex flex-col gap-4 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Raised so the airport list opens over the next card once the two stack. */}
+              <section className="relative z-10 bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-4 sm:p-6 flex flex-col gap-4 shadow-sm">
                 <h2 className="text-lg font-black text-gray-800 italic">Logistics</h2>
 
                 <div>
@@ -245,7 +252,7 @@ const TripPreferences = () => {
                 </div>
               </section>
 
-              <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-6 flex flex-col gap-4 shadow-sm">
+              <section className="bg-white/40 backdrop-blur-md rounded-2xl border border-white/60 p-4 sm:p-6 flex flex-col gap-4 shadow-sm">
                 <h2 className="text-lg font-black text-gray-800 italic">Personal Notes</h2>
 
                 <div>
@@ -295,7 +302,7 @@ const TripPreferences = () => {
             <button
               type="submit"
               disabled={!isFormValid || isPending}
-              className="px-8 py-3 rounded-xl bg-primary text-black font-bold text-sm hover:bg-primary-dim transition-colors volt-glow disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+              className="w-full sm:w-auto px-8 py-3 rounded-xl bg-primary text-black font-bold text-sm hover:bg-primary-dim transition-colors volt-glow disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
             >
               {isPending ? "Saving..." : "Save Preferences"}
             </button>
@@ -303,7 +310,7 @@ const TripPreferences = () => {
 
         </form>
 
-        <div className="flex items-center justify-center gap-6 mt-4 text-xs text-gray-400 shrink-0">
+        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-4 text-xs text-gray-400 shrink-0">
           <span className="flex items-center gap-1.5"><Lock size={11} /> End-to-end encrypted</span>
           <span className="flex items-center gap-1.5"><Users size={11} /> Shared with your squad</span>
         </div>
