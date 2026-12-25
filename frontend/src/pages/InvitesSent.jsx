@@ -113,7 +113,7 @@ const InvitesSent = () => {
         <button
           type="button"
           onClick={() => navigate(`/trips/${trip.trip_id}/preferences`)}
-          className="group relative flex items-center gap-3 bg-[#1e230f] hover:bg-[#2d3417] text-primary px-8 py-3.5 rounded-xl text-base font-black transition-all hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5 active:scale-95 duration-200"
+          className="group relative flex items-center gap-3 bg-[#1e230f] hover:bg-[#2d3417] text-primary px-5 sm:px-8 py-3.5 rounded-xl text-sm sm:text-base font-black transition-all hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-0.5 active:scale-95 duration-200"
         >
           ENTER MY PREFERENCES
           <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-2" />
