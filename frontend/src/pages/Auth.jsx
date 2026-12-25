@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google"
 import { Eye, EyeOff, Zap, Users, Quote } from "lucide-react"
+import TripLoader from "@/molecules/TripLoader"
 import { register, login, googleAuth } from "@/services/ApiList"
 import { useAuth } from "@/store/authStore.jsx"
 import { PENDING_INVITE_KEY } from "@/pages/JoinTrip"
@@ -74,7 +75,8 @@ export default function Auth() {
     }
   }
 
-  if (loading || user) return null
+  if (loading) return <TripLoader fullScreen />
+  if (user) return null
 
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>

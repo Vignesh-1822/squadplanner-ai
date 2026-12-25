@@ -82,6 +82,34 @@ export default {
         volt:  "var(--shadow-volt)",
         slate: "var(--shadow-slate)",
       },
+      /* TripLoader: one 3s loop. The plane lands at 70%, the pin pops, then all of it resets. */
+      keyframes: {
+        "loader-in":   { from: { opacity: "0" }, to: { opacity: "1" } },
+        "fly-route": {
+          "0%":        { offsetDistance: "0%", opacity: "0" },
+          "8%":        { opacity: "1" },
+          "62%":       { opacity: "1" },
+          "70%, 100%": { offsetDistance: "100%", opacity: "0" },
+        },
+        "route-draw": {
+          "0%":       { strokeDashoffset: "1", opacity: "1" },
+          "70%, 88%": { strokeDashoffset: "0", opacity: "1" },
+          "100%":     { strokeDashoffset: "0", opacity: "0" },
+        },
+        "pin-pop": {
+          "0%, 66%, 92%, 100%": { transform: "scale(1)" },
+          "74%":                { transform: "scale(1.3)" },
+          "82%":                { transform: "scale(0.94)" },
+        },
+        "cloud-drift": { from: { transform: "translateX(-6px)" }, to: { transform: "translateX(8px)" } },
+      },
+      animation: {
+        "loader-in":   "loader-in 0.3s ease-out 0.2s both",
+        "fly-route":   "fly-route 3s cubic-bezier(0.45, 0, 0.55, 1) infinite",
+        "route-draw":  "route-draw 3s cubic-bezier(0.45, 0, 0.55, 1) infinite",
+        "pin-pop":     "pin-pop 3s ease-out infinite",
+        "cloud-drift": "cloud-drift 4s ease-in-out infinite alternate",
+      },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
       },
