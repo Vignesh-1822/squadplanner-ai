@@ -46,8 +46,8 @@ const TripHubLayout = () => {
   // as much as it is an error path.
   if (error || !data) {
     return shell(
-      <main className="flex-1 flex items-center justify-center px-6 py-12">
-        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-12 text-center max-w-lg">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-12">
+        <div className="bg-white/60 backdrop-blur-xl rounded-[2rem] border border-white/70 shadow-sm p-6 sm:p-12 text-center max-w-lg">
           <div className="size-14 rounded-full bg-amber-100 flex items-center justify-center mx-auto mb-5">
             <AlertTriangle size={26} className="text-amber-500" />
           </div>
